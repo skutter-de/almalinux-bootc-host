@@ -19,6 +19,11 @@ dnf -y install \
     docker-compose-plugin
 dnf clean all
 
+### Schutz vor v3-Binaries: der Builder hat dieselbe alte CPU wie pve1/nuc, daher scheitert der Build hier, wenn ein Paket v3 braucht
+/usr/bin/dockerd --version
+/usr/bin/containerd --version
+/usr/bin/docker --version
+
 ### Dienste
 systemctl enable docker.service qemu-guest-agent.service growroot.service
 for u in cloud-init-local cloud-init-main cloud-init-network cloud-config cloud-final; do
