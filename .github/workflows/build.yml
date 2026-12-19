@@ -41,3 +41,17 @@ jobs:
           for tag in latest "$(date -u +%Y%m%d)"; do
             podman push localhost/${IMAGE_NAME}:latest ${reg}:${tag}
           done
+
+      - uses: sigstore/cosign-installer@v3
+        if: github.ref == 'refs/heads/main'
+
+      - name: Sign image
+        if: github.ref == 'refs/heads/main'
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
+        run: |
+          set -euxo pipefail
+          reg=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${IMAGE_NAME}
+          digest=$(skopeo inspect --format '{{.Digest}}' docker://${reg}:latest)
+          # altes Bundle-Format, damit containers/image (bootc, podman) die Signatur als OCI-Attachment pruefen kann
+          cosign sign -y --new-bundle-format=false --use-signing-config=false --key env://COSIGN_PRIVATE_KEY ${reg}@${digest}

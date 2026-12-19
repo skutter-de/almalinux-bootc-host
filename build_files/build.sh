@@ -34,3 +34,14 @@ systemctl enable bootc-upgrade-stage.timer
 chmod 0755 /usr/libexec/growroot
 chmod 0440 /etc/sudoers.d/wheel-nopasswd
 visudo -cf /etc/sudoers.d/wheel-nopasswd
+
+### Signaturpruefung: Updates dieses Images nur annehmen, wenn mit dem Key aus cosign.pub signiert (siehe .github/workflows/build.yml)
+python3 - <<'PY'
+import json
+p = "/etc/containers/policy.json"
+pol = json.load(open(p))
+pol.setdefault("transports", {}).setdefault("docker", {})["ghcr.io/skutter-de/almalinux-bootc-host"] = [
+    {"type": "sigstoreSigned", "keyPath": "/etc/pki/containers/skutter-de.pub",
+     "signedIdentity": {"type": "matchRepository"}}]
+json.dump(pol, open(p, "w"), indent=2)
+PY
