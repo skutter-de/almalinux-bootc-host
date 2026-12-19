@@ -1,0 +1,43 @@
+---
+name: Build container image
+on:
+  schedule:
+    - cron: '30 10 * * 0'  # woechentlich Sonntag 10:30 UTC
+  push:
+    branches: [main]
+    paths-ignore: ['**/README.md']
+  workflow_dispatch:
+
+env:
+  IMAGE_NAME: almalinux-bootc-host
+
+jobs:
+  build_push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build (AlmaLinux 10, amd64/v2-Basis)
+        run: |
+          # Das Basis-Image wird ueber den Digest des amd64/v2-Eintrags gewaehlt (siehe build-image.sh)
+          IMAGE=localhost/${IMAGE_NAME} ./build-image.sh
+
+      - name: Login to GHCR
+        if: github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push to GHCR
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -euxo pipefail
+          reg=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${IMAGE_NAME}
+          for tag in latest "$(date -u +%Y%m%d)"; do
+            podman push localhost/${IMAGE_NAME}:latest ${reg}:${tag}
+          done
