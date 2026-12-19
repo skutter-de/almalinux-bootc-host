@@ -1,0 +1,4 @@
+enable docker.service
+enable qemu-guest-agent.service
+enable growroot.service
+enable bootc-upgrade-stage.timer
