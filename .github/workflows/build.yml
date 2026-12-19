@@ -42,8 +42,10 @@ jobs:
             podman push localhost/${IMAGE_NAME}:latest ${reg}:${tag}
           done
 
-      - uses: sigstore/cosign-installer@v3
+      - uses: sigstore/cosign-installer@v4
         if: github.ref == 'refs/heads/main'
+        with:
+          cosign-release: 'v3.1.2'
 
       - name: Sign image
         if: github.ref == 'refs/heads/main'
