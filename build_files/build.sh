@@ -38,8 +38,10 @@ visudo -cf /etc/sudoers.d/wheel-nopasswd
 ### Signaturpruefung: Updates dieses Images nur annehmen, wenn mit dem Key aus cosign.pub signiert (siehe .github/workflows/build.yml)
 python3 - <<'PY'
 import json
+import os
 p = "/etc/containers/policy.json"
-pol = json.load(open(p))
+# Standard-Policy liegt in /usr/share/containers; /etc/containers/policy.json uebersteuert sie
+pol = json.load(open(p if os.path.exists(p) else "/usr/share/containers/policy.json"))
 pol.setdefault("transports", {}).setdefault("docker", {})["ghcr.io/skutter-de/almalinux-bootc-host"] = [
     {"type": "sigstoreSigned", "keyPath": "/etc/pki/containers/skutter-de.pub",
      "signedIdentity": {"type": "matchRepository"}}]
